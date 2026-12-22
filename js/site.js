@@ -1,10 +1,11 @@
+import {trackStore} from './meta-pixel.js';
 import {uiIcon,hydrateIcons} from './icons.js';
 import {mountCustomerReviews} from './reviews-ui.js?v=6';
 import {CONFIG} from './config.js';
 import {initDb,getProducts,getCategories,getSettings,isLive} from './db.js?v=reviews3';
 import {el,all,esc,visualOf,artStyle,artHTML,toast,initModals,openModal,whatsappUrl} from './shared.js?v=8';
 import {language,t,initLanguage} from './i18n.js';
-import {createCart,hasVariants,isServiceProduct,priceOf,oldPriceOf,priceText,productPageUrl,monthLabel,variantsOf} from './shop-cart.js?v=15';
+import {createCart,hasVariants,isServiceProduct,priceOf,oldPriceOf,priceText,productPageUrl,monthLabel,variantsOf} from './shop-cart.js?v=16';
 
 let products=[],categories=[],settings={},activeCat='all',visible=8;
 const cartWidget=createCart({getProducts:()=>products,getSettings:()=>settings});
@@ -122,7 +123,7 @@ function product(id){return products.find(p=>String(p.id)===String(id))}
 function openWhatsApp(message){
   const url=whatsappUrl(settings.whatsapp||CONFIG.fallbackWhatsApp,message);
   if(!url){toast(t('errors.noWhatsapp'));return}
-  window.open(url,'_blank','noopener,noreferrer');
+  trackStore('Contact');window.open(url,'_blank','noopener,noreferrer');
 }
 function goProduct(id){window.location.href=productPageUrl(id)}
 function renderHeroDescription(){
