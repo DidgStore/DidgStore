@@ -1,5 +1,5 @@
-// DidgStore storefront only. Leave blank until the store dataset is verified.
-const pixelId = '';
+// Public Meta Pixel ID for DidgStore.
+const pixelId = '1520781433526150';
 const enabled = /^\d{8,22}$/.test(pixelId);
 const key = 'didgstore.meta-consent.v1.' + pixelId;
 let initialized = false, consent = false, started = false, viewed = false, sentView = false;
