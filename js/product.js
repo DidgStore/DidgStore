@@ -1,10 +1,11 @@
+import {trackStore} from './meta-pixel.js';
 import {uiIcon,hydrateIcons} from './icons.js';
 import {smartFormHtml,readSmartInputs,validateSmartInfo,smartInfoLines} from './smart-order.js?v=1';
 import {CONFIG} from './config.js';
 import {initDb,getProducts,getCategories,getSettings} from './db.js';
 import {language,initLanguage,t} from './i18n.js';
 import {esc,visualOf,artStyle,artHTML,productImageHTML,initModals,toast,cleanPhone,whatsappUrl} from './shared.js?v=8';
-import {createCart,hasVariants,variantsOf,isServiceProduct,priceOf,oldPriceOf,priceText,money,monthLabel,nameOf,productPageUrl} from './shop-cart.js?v=15';
+import {createCart,hasVariants,variantsOf,isServiceProduct,priceOf,oldPriceOf,priceText,money,monthLabel,nameOf,productPageUrl} from './shop-cart.js?v=16';
 const $=id=>document.getElementById(id);
 let products=[],categories=[],settings={},current=null,selectedMonths=null,selectedKind=null,qty=1;
 const cartWidget=createCart({getProducts:()=>products,getSettings:()=>settings});
@@ -96,7 +97,7 @@ function orderProductDirectly(){
     '',t('wa.cartFooter')
   ].filter(line=>line!==null);
   const url=whatsappUrl(phone,lines.join('\n'));
-  if(url)window.open(url,'_blank','noopener,noreferrer');
+  if(url){trackStore('Contact');window.open(url,'_blank','noopener,noreferrer');}
 }
 function selectMonths(months){selectedMonths=Number(months);updatePrice()}
 function renderServiceOptions(){
@@ -187,7 +188,7 @@ async function init(){
     if(!current){$('productState').textContent=txt('notFound');return}
     selectedMonths=hasVariants(current)&&!isServiceProduct(current)?variantsOf(current)[0].months:null;
     selectedKind=null;
-    cartWidget.count();render();hydrateIcons();
+    cartWidget.count();render();hydrateIcons();trackStore('ViewContent');
   }catch(error){console.error(error);$('productState').textContent=txt('failed')}
 }
 init();
