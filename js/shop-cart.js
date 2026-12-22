@@ -1,3 +1,4 @@
+import {trackStore} from './meta-pixel.js';
 import {uiIcon} from './icons.js';
 import {smartFormHtml,validateSmartInfo,smartInfoLines,getCartOrderDetails,saveCartOrderDetails,clearCartOrderDetails} from './smart-order.js?v=1';
 /* DidgStore — shared cart with independent product duration selections.
@@ -58,7 +59,7 @@ export function createCart({getProducts,getSettings}){
     const key=rowKey(id,hasVariants(p)?Number(months):null),match=rows.find(r=>rowKey(r.id,r.months)===key);
     if(match)match.qty=Math.min(25,match.qty+Math.max(1,Number(qty)||1));else rows.push({id:String(id),months:hasVariants(p)?Number(months):null,qty:Math.max(1,Math.min(25,Number(qty)||1))});
     if(details&&typeof details==='object'&&Object.keys(details).length)saveCartOrderDetails(key,details);
-    save(rows);count();toast(t('cart.added'));return true;
+    save(rows);count();trackStore('AddToCart');toast(t('cart.added'));return true;
   }
   function setQty(key,delta){const row=rows.find(r=>rowKey(r.id,r.months)===key);if(!row)return;row.qty+=delta;if(row.qty<=0){rows=rows.filter(r=>r!==row);clearCartOrderDetails(key)}else row.qty=Math.min(25,row.qty);save(rows);render();count()}
   function remove(key){rows=rows.filter(r=>rowKey(r.id,r.months)!==key);clearCartOrderDetails(key);save(rows);render();count()}
@@ -90,7 +91,7 @@ export function createCart({getProducts,getSettings}){
     const customer=buyerName.trim()?`${language()==='en'?'Customer name':'اسم الزبون'}: ${buyerName.trim().slice(0,80)}\n`:'';
     const message=`${t('wa.productHello')}\n\n${customer}${lines.join('\n\n')}\n\n${t('cart.total')}: ${amount}\n${t('wa.cartFooter')}`;
     const number=cleanPhone((getSettings()||{}).whatsapp||CONFIG.fallbackWhatsApp||'');const url=whatsappUrl(number,message);
-    if(!url){toast(t('errors.noWhatsapp'));return}window.open(url,'_blank','noopener,noreferrer');
+    if(!url){toast(t('errors.noWhatsapp'));return}trackStore('Contact');window.open(url,'_blank','noopener,noreferrer');
   }
   function render(){
     if(!items||!footer)return;
